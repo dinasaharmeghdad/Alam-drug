@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">قطره‌یار</string>
+    <string name="tab_drops">برنامه قطره‌ها</string>
+    <string name="tab_alarms">زنگ و وعده غذا</string>
+    <string name="alarm_channel_name">زنگ یادآور قطره و غذا</string>
+    <string name="alarm_channel_desc">هشدار زنگ‌دار برای زمان ریختن قطره‌های چشمی و وعده‌های غذایی</string>
+    <string name="alarm_dismiss">انجام شد / قطع زنگ</string>
+    <string name="alarm_snooze">۵ دقیقه تعویق</string>
+</resources>

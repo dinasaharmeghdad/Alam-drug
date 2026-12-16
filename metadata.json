@@ -1,0 +1,6 @@
+{
+  "name": "قطره‌یار",
+  "description": "برنامه زمان‌بندی قطره‌های چشمی بعد از عمل با زنگ خور و یادآور زمان غذا",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

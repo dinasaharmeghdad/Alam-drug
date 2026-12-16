@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>برنامه قطره‌های چشمی بعد از عمل</title>
+<meta name="claude:search" content="ابزار فارسی برای محاسبه خودکار ساعت قطره‌های چشمی بعد از عمل لیزیک یا PRK. ساعت شروع عمل را وارد می‌کنید و جدول ساعت اشک مصنوعی، کلوبیوتیک و بتازونیت ساخته می‌شود. ظاهر ساده و کارت‌مانند دارد.">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1d2433;--muted:#667085;--line:#e3e6ee;--a:#2b7de9;--b:#e08a1e;--c:#7b4fd6;--btn:#2b7de9;--btntext:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b2029;--text:#e8ebf2;--muted:#9aa3b5;--line:#2c3342;--a:#6aa8ff;--b:#f0a947;--c:#a98af0;--btn:#3b82f6;--btntext:#fff}}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1b2029;--text:#e8ebf2;--muted:#9aa3b5;--line:#2c3342;--a:#6aa8ff;--b:#f0a947;--c:#a98af0;--btn:#3b82f6;--btntext:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;line-height:1.7}
+main{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:1.3rem;margin:6px 0 4px}
+p.sub{margin:0 0 16px;color:var(--muted);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;font:inherit;font-size:1rem;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+button{width:100%;margin-top:14px;font:inherit;font-size:1rem;padding:11px;border:0;border-radius:10px;background:var(--btn);color:var(--btntext);cursor:pointer}
+.first{font-size:.95rem;margin-top:12px;color:var(--muted)}
+.first b{color:var(--text)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-bottom:10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:5px;vertical-align:middle}
+.day{font-weight:700;margin:12px 0 6px;font-size:.95rem}
+.row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row input[type=checkbox]{width:20px;height:20px;flex:none}
+.time{font-weight:700;font-size:1.05rem;min-width:62px;direction:ltr;text-align:right}
+.name{flex:1}
+.row.done .name,.row.done .time{text-decoration:line-through;opacity:.5}
+.bar{width:5px;align-self:stretch;border-radius:3px;flex:none}
+.note{font-size:.82rem;color:var(--muted);line-height:1.8}
+.note li{margin-bottom:4px}
+.err{color:#d92d20;font-size:.9rem;margin-top:8px}
+@media print{button,.card.inputs{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>برنامه قطره‌های چشمی بعد از عمل</h1>
+<p class="sub">ساعت ریختن اولین قطره را وارد کنید تا ساعت بقیه قطره‌ها تا شب خودکار محاسبه شود.</p>
+
+<div class="card inputs">
+  <div class="grid">
+    <div style="grid-column:1/-1"><label for="start">ساعت اولین قطره</label><input id="start" type="time" value="09:00"></div>
+    <div><label for="gap">فاصله بین قطره‌ها (دقیقه)</label><input id="gap" type="number" min="5" max="30" value="5"></div>
+    <div><label for="sleep">ساعت خواب (۰–۲۳)</label><select id="sleep"></select></div>
+    <div><label for="wake">ساعت بیداری (۰–۲۳)</label><select id="wake"></select></div>
+  </div>
+  <button id="go" type="button">محاسبه برنامه</button>
+  <div id="err" class="err"></div>
+</div>
+
+<div id="out" class="card" hidden>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--a)"></i>اشک مصنوعی (هر ۲ ساعت)</span>
+    <span><i class="dot" style="background:var(--b)"></i>کلوبیوتیک (هر ۳ ساعت)</span>
+    <span><i class="dot" style="background:var(--c)"></i>بتازونیت (هر ۴ ساعت)</span>
+  </div>
+  <div id="end" class="first"></div>
+  <div id="sum" style="margin:10px 0 4px;font-size:.88rem;line-height:2"></div>
+  <div id="list"></div>
+</div>
+
+<div class="card note">
+  <ul style="margin:0;padding-inline-start:18px">
+    <li>فاصله‌ها طبق یادداشت روی جعبه‌ها هستند: اشک مصنوعی هر ۲ ساعت، کلوبیوتیک هر ۳ ساعت، بتازونیت هر ۴ ساعت.</li>
+    <li>بین دو قطره مختلف حداقل ۵ دقیقه فاصله بگذارید؛ اگر ساعت‌ها نزدیک شوند، برنامه قطره بعدی را کمی جلو می‌اندازد.</li>
+    <li>هر روز فقط ساعت اولین قطره را عوض کنید؛ ساعت خواب و بیداری در همین مرورگر یادآوری می‌شود. فاصله شب ترجیحاً بیشتر از ۷ ساعت نباشد.</li>
+    <li>این ابزار فقط ساعت‌ها را حساب می‌کند. دستور نهایی و تعداد روزهای مصرف را از چشم‌پزشک یا داروخانه بپرسید.</li>
+  </ul>
+</div>
+</main>
+
+<script>
+(function(){
+  var DROPS=[
+    {n:'اشک مصنوعی',h:2,c:'var(--a)'},
+    {n:'کلوبیوتیک',h:3,c:'var(--b)'},
+    {n:'بتازونیت',h:4,c:'var(--c)'}
+  ];
+  var $=function(id){return document.getElementById(id)};
+  var fa=function(s){return String(s).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})};
+  function parse(v){var p=v.split(':');return p.length<2?NaN:(+p[0])*60+(+p[1])}
+  function fmt(m){m=((m%1440)+1440)%1440;var h=Math.floor(m/60),mi=m%60;return fa((h<10?'0':'')+h+':'+(mi<10?'0':'')+mi)}
+  function build(){
+    var err=$('err');err.textContent='';
+    var first=parse($('start').value),gap=+$('gap').value;
+    var sl=parse($('sleep').value),wk=parse($('wake').value);
+    if(isNaN(first)||isNaN(sl)||isNaN(wk)||isNaN(gap)){err.textContent='لطفاً همه فیلدها را درست پر کنید.';return}
+    try{localStorage.setItem('eyedrops2',JSON.stringify({sl:$('sleep').value,wk:$('wake').value,gap:$('gap').value}))}catch(e){}
+    var limit=first+1440;
+    function asleep(m){m=((m%1440)+1440)%1440;return sl===wk?false:(sl<wk?(m>=sl&&m<wk):(m>=sl||m<wk))}
+    function nextWake(t){var m=t;for(var i=0;i<1500&&asleep(m);i++)m++;return m}
+    var ev=[];
+    DROPS.forEach(function(d,i){
+      var t=first;
+      while(t<limit){
+        if(t!==first&&asleep(t)){t=nextWake(t);continue}
+        ev.push({t:t,i:i});
+        t+=d.h*60;
+      }
+    });
+    ev.sort(function(a,b){return a.t-b.t||a.i-b.i});
+    var last=-1e9;
+    ev.forEach(function(e){if(e.t<last+gap)e.t=last+gap;last=e.t});
+    var sum='';DROPS.forEach(function(d,i){var ts=ev.filter(function(e){return e.i===i&&e.t<first+1440}).map(function(e){return fmt(e.t)});sum+='<div><i class="dot" style="background:'+d.c+'"></i><b>'+d.n+':</b> '+ts.join('، ')+'</div>'});
+    $('sum').innerHTML=sum;
+    $('end').innerHTML='اولین قطره‌ها: <b>'+fmt(first)+'</b> — برنامه ۲۴ ساعته — بدون قطره از خواب <b>'+fmt(sl)+'</b> تا بیداری <b>'+fmt(wk)+'</b>';
+    var html='',curDay=null;
+    ev.forEach(function(e,idx){
+      var day=Math.floor(e.t/1440);
+      if(day!==curDay){curDay=day;html+='<div class="day">'+(day===0?'امروز':'فردا')+'</div>'}
+      html+='<label class="row" data-i="'+idx+'"><input type="checkbox"><span class="bar" style="background:'+DROPS[e.i].c+'"></span><span class="time">'+fmt(e.t)+'</span><span class="name">'+DROPS[e.i].n+'</span></label>';
+    });
+    $('list').innerHTML=html;
+    $('out').hidden=false;
+  }
+  $('list').addEventListener('change',function(ev){
+    var r=ev.target.closest('.row');if(r)r.classList.toggle('done',ev.target.checked);
+  });
+  ['sleep','wake'].forEach(function(id){var s=$(id),h='';for(var i=0;i<24;i++){h+='<option value="'+(i<10?'0':'')+i+':00">'+fmt(i*60)+'</option>'}s.innerHTML=h;s.value=id==='sleep'?'23:00':'07:00'});
+  try{var sv=JSON.parse(localStorage.getItem('eyedrops2')||'null');if(sv){$('sleep').value=sv.sl||$('sleep').value;$('wake').value=sv.wk||$('wake').value;$('gap').value=sv.gap||$('gap').value}}catch(e){}
+  $('go').addEventListener('click',build);
+  build();
+})();
+</script>
+</body>
+</html>
